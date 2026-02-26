@@ -161,19 +161,35 @@ export default function Notes() {
     <section>
       <div>Detected Notes: {detectedNotes}</div>
       <div className="text-sm text-zinc-500">{status}</div>
-      <button
-        type="button"
-        onClick={() => {
-          if (isStarting || isStarted) return;
-          setIsStarting(true);
-          setStatus("Initializing microphone...");
-          setIsStarted(true);
-        }}
-        disabled={isStarting || isStarted}
-        className="mt-2 rounded bg-zinc-900 px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isStarted ? "Microphone Started" : isStarting ? "Starting..." : "Start Microphone"}
-      </button>
+      <div className="mt-2 flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (isStarting || isStarted) return;
+            setIsStarting(true);
+            setStatus("Initializing microphone...");
+            setIsStarted(true);
+          }}
+          disabled={isStarting || isStarted}
+          className="rounded bg-zinc-900 px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isStarted ? "Microphone Started" : isStarting ? "Starting..." : "Start Microphone"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (!isStarted) return;
+            setIsStarted(false);
+            setIsStarting(false);
+            setDetectedNotes("--");
+            setStatus("Microphone stopped");
+          }}
+          disabled={!isStarted}
+          className="rounded border border-zinc-700 px-3 py-2 text-sm text-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Stop Microphone
+        </button>
+      </div>
       <Canvas note={NOTE_NAMES.includes(detectedNotes) ? detectedNotes : undefined} />
     </section>
   );
