@@ -1,23 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import p5 from "p5";
+import type P5 from "p5";
 
 type Note =
   | "C" | "C#" | "D" | "D#" | "E"
   | "F" | "F#" | "G" | "G#" | "A" | "A#" | "B";
 
 export default function Canvas({note}: {note?: Note}) {
-    const [color, setColor] = useState([0, 255, 0]);
+    const [color] = useState<[number, number, number]>([0, 255, 0]);
     const canvasRef = useRef<HTMLDivElement | null>(null);
     const canvasWidth = 800;
     const canvasHeight = 400;
 
     useEffect(() => {
-        let p5Instance: any;
+        let p5Instance: P5 | undefined;
         (async () => {
-        const p5 = (await import("p5")).default;
+        const P5Constructor = (await import("p5")).default;
 
-        p5Instance = new p5((sketch: any) => {
+        p5Instance = new P5Constructor((sketch: P5) => {
             sketch.setup = () => {
             sketch.createCanvas(canvasWidth, canvasHeight);
             };
@@ -26,7 +26,7 @@ export default function Canvas({note}: {note?: Note}) {
             // sketch.background(220);
             sketch.clear();
                 if (note) {
-                    let xPos = mapNotes(note)
+                    const xPos = mapNotes(note)
                     sketch.fill(color);
                     sketch.ellipse(xPos + 75, canvasHeight / 2, 100, 100);
                 }
