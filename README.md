@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Generative AI Music Visualizer
+
+A real-time music visualizer that uses AI-powered pitch detection to identify musical notes from your microphone and render them as a visual canvas animation.
+
+## How It Works
+
+1. Captures live audio from your microphone via the Web Audio API
+2. Runs the captured audio through a locally-hosted [CREPE](https://github.com/marl/crepe) (Convolutional Representation for Pitch Estimation) TensorFlow.js model
+3. Converts the detected frequency to the nearest musical note (C through B, including sharps)
+4. Renders the note as a colored circle on a p5.js canvas, positioned along a note-mapped horizontal axis
+
+A stability filter requires a note to appear in at least 3 consecutive frames before it is displayed, reducing jitter from transient noise.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| UI | React 19, TypeScript |
+| Styling | Tailwind CSS v4 |
+| AI / ML | TensorFlow.js v4 (CREPE model, CPU backend) |
+| Visualization | p5.js v2 |
+| Package manager | pnpm |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser, then click **Start Microphone** and sing or play an instrument. The detected note and its position on the canvas update in real time.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> The CREPE model weights (`public/model/`) are loaded locally — no external API calls are made for inference.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```
+app/
+  page.tsx              # Root page
+  notes.jsx             # Microphone control, pitch detection loop, note display
+  canvas.tsx            # p5.js canvas — renders note position visually
+  utils/
+    pitchDetection.js   # CREPE model wrapper (ml5-style API)
+    callCallback.js     # Promise/callback bridge utility
+public/
+  model/
+    model.json          # CREPE TensorFlow.js model manifest
+    group*-shard*       # Model weight shards
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Detection Parameters
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Parameter | Value | Notes |
+|---|---|---|
+| Sample rate | 16 000 Hz | CREPE native rate; mic audio is resampled |
+| Input frame size | 1 024 samples | |
+| Confidence threshold | 0.18 | Frames below this are discarded |
+| Min RMS | 0.01 | Silence gate |
+| Frequency range | 60 – 1 400 Hz | ~B1 to F6 |
+| Stability frames | 3 | Consecutive matching frames required |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Browser Requirements
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Chrome or Edge recommended (best Web Audio API support)
+- Microphone permission required
+- JavaScript must be enabled
